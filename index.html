@@ -23,7 +23,9 @@
  "sameAs":["https://www.instagram.com/jballassaconfeitaria/"],
  "openingHoursSpecification":[
   {"@type":"OpeningHoursSpecification","dayOfWeek":["Monday","Tuesday","Wednesday","Thursday","Friday","Saturday"],"opens":"10:30","closes":"22:45"},
-  {"@type":"OpeningHoursSpecification","dayOfWeek":"Sunday","opens":"15:00","closes":"22:45"}],
+  {"@type":"OpeningHoursSpecification","dayOfWeek":"Sunday","opens":"14:00","closes":"21:45"}],
+ "specialOpeningHoursSpecification":[
+  {"@type":"OpeningHoursSpecification","validFrom":"2026-12-28","validThrough":"2027-01-03","opens":"00:00","closes":"00:00"}],
  "hasMenu":"https://jbconfeitaria.saipos.com/","potentialAction":{"@type":"OrderAction","target":"https://jbconfeitaria.saipos.com/"}}
 </script>
 <link rel="icon" href="assets/favicon-32.png" type="image/png">
@@ -260,8 +262,8 @@
 
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
 
-<script src="js/config.js?v=55"></script>
-<script src="js/comum.js?v=43"></script>
+<script src="js/config.js?v=57"></script>
+<script src="js/comum.js?v=46"></script>
 <script>
 (function(){
   const J = window.JB;
@@ -303,13 +305,22 @@
   if(J.notasData) $("notasTx").textContent = "Avaliação dos clientes em cada aplicativo, " + J.notasData + ".";
   montarHorarios($("horarios"));
   pintarStatus($("status"), $("statusTx"));
+  const recesso = emRecesso(agoraSP().data);
+  if(recesso){
+    const fx = document.querySelector(".faixa");
+    if(fx) fx.textContent = "Estamos em recesso · voltamos " + voltaDoRecesso().texto;
+    const dt = document.createElement("dt"); dt.textContent = "Recesso";
+    const dd = document.createElement("dd"); dd.textContent = "até " + dataCurta(J.recesso.ate);
+    $("horarios").append(dt, dd);
+  }
   if($("rodCnpj")) $("rodCnpj").textContent = J.cnpj || "";
   if($("faqDelivery")){
     const dl = document.createElement("dl"); montarHorarios.call(null, dl, J.delivery_horario);
     const partes = [...dl.querySelectorAll("dt")].map((dt, i) => (dt.textContent + ", das " + dl.querySelectorAll("dd")[i].textContent).toLowerCase()).filter(t => !/fechado/.test(t));
     const lista = partes.length > 1 ? partes.slice(0, -1).join("; ") + ", e " + partes[partes.length - 1] : partes[0];
-    $("faqDelivery").textContent = "O delivery próprio funciona de " + lista
-      + ". É o mesmo horário do ateliê. Fora do horário, o site do delivery aceita agendamento e o pedido mínimo é de " + reais(J.delivery_minimo).replace(",00", "") + ".";
+    $("faqDelivery").textContent = (recesso ? "Estamos em recesso e voltamos " + voltaDoRecesso().texto + ". " : "")
+      + "O delivery próprio funciona de " + lista + ". É o mesmo horário do ateliê. "
+      + (recesso ? "O" : "Fora do horário, o site do delivery aceita agendamento e o") + " pedido mínimo é de " + reais(J.delivery_minimo).replace(",00", "") + ".";
   }
   medirCliques({ btnDelivery:"pedir_delivery", btnDelivery2:"pedir_delivery", topoPedir:"pedir_delivery", lnkCardapio:"ver_cardapio",
     lnkWhats:"whatsapp", btnWhatsFinal:"whatsapp", menuWhats:"whatsapp", navWhats:"whatsapp", lnkMapa:"como_chegar", lnkInsta:"instagram", rodInsta:"instagram" });

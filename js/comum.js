@@ -110,11 +110,28 @@ function montarHorarios(dl, horario){
   });
 }
 
+/* Recesso: datas AAAA-MM-DD na config, as duas pontas contam. */
+function emRecesso(data){
+  const r = window.JB.recesso;
+  return !!(r && data >= r.de && data <= r.ate);
+}
+function dataCurta(data){ return data.slice(8, 10) + "/" + data.slice(5, 7); }
+function voltaDoRecesso(){
+  const v = window.JB.recesso.volta;
+  const dia = new Date(v + "T12:00:00-03:00").getUTCDay();
+  return { dia, texto: DIAS[dia].toLowerCase() + ", " + dataCurta(v) };
+}
+
 /* O status do herói fala do DELIVERY, porque o botão ao lado leva ao delivery.
    Usa delivery_horario (hoje igual ao do ateliê; fica separado caso um dia mude). */
 function pintarStatus(caixa, tx){
   const a = agoraSP();
   const H = window.JB.delivery_horario || window.JB.horario;
+  if(emRecesso(a.data)){
+    const v = voltaDoRecesso();
+    tx.textContent = "Em recesso · voltamos " + v.texto + (H[v.dia] ? ", às " + horaCurta(H[v.dia][0]) : "");
+    return;
+  }
   const h = H[a.dia];
   if(h && a.min >= h[0] && a.min < h[1]){
     caixa.classList.add("aberto");
