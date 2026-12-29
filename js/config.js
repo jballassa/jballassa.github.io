@@ -34,12 +34,16 @@ window.JB = {
      O site monta o Pix copia e cola com o valor do sinal e o código do pedido. */
   pix: { chave: "47010705000153", nome: "JB CONFEITARIA", cidade: "SAO PAULO" },
 
-  /* Horário do DELIVERY próprio, confirmado pelo Henrique em 25/10/2026:
-     segunda a sábado das 10h30 às 22h45, domingo das 15h às 22h45 (igual ao do ateliê).
-     Antes: segunda a sábado 11h às 22h45 (até 25/10/2026); domingo 14h às 21h45 (até 03/10/2026).
+  /* Recesso (decisão do Henrique em 29/12/2026): de "de" até "ate", inclusive, fica tudo fechado.
+     O aviso aparece sozinho nesses dias e some sozinho na volta. Sem recesso = null. */
+  recesso: { de: "2026-12-28", ate: "2027-01-03", volta: "2027-01-04" },
+
+  /* Horário do DELIVERY próprio, confirmado pelo Henrique em 26/12/2026:
+     segunda a sábado das 10h30 às 22h45, domingo das 14h às 21h45 (igual ao do ateliê).
+     Antes: domingo 15h às 22h45 (até 26/12/2026); segunda a sábado 11h às 22h45 (até 25/10/2026).
      Fora do horário o Saipos aceita agendamento para os próximos 2 dias. */
   delivery_horario: {
-    0: [15 * 60, 22 * 60 + 45],
+    0: [14 * 60, 21 * 60 + 45],
     1: [10 * 60 + 30, 22 * 60 + 45],
     2: [10 * 60 + 30, 22 * 60 + 45],
     3: [10 * 60 + 30, 22 * 60 + 45],
@@ -52,7 +56,7 @@ window.JB = {
 
   /* Horário do ateliê (retirada e balcão). 0 = domingo. [abre, fecha] em minutos do dia. */
   horario: {
-    0: [15 * 60, 22 * 60 + 45],
+    0: [14 * 60, 21 * 60 + 45],
     1: [10 * 60 + 30, 22 * 60 + 45],
     2: [10 * 60 + 30, 22 * 60 + 45],
     3: [10 * 60 + 30, 22 * 60 + 45],
@@ -63,7 +67,7 @@ window.JB = {
 
   /* Janela de retirada das encomendas, de meia em meia hora. */
   retirada: {
-    0: [15 * 60, 22 * 60],
+    0: [14 * 60, 21 * 60],
     1: [10 * 60 + 30, 22 * 60],
     2: [10 * 60 + 30, 22 * 60],
     3: [10 * 60 + 30, 22 * 60],

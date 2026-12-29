@@ -320,10 +320,15 @@ function desenharForma(){
 
 /* ---------------- data e hora ---------------- */
 /* O primeiro dia possível: hoje (São Paulo) mais os dias inteiros de produção mais um.
-   O dia do pedido não conta. Os horários de retirada vêm da config. */
+   O dia do pedido não conta, e dia de recesso não é dia de produção. Os horários de retirada vêm da config. */
 function primeiroDiaDeRetirada(){
   const x = new Date(agoraSP().data + "T12:00:00-03:00");
-  x.setUTCDate(x.getUTCDate() + (window.JB.antecedenciaDias || 2) + 1);
+  const andar = () => x.setUTCDate(x.getUTCDate() + 1);
+  for(let faltam = window.JB.antecedenciaDias || 2; faltam > 0;){
+    andar();
+    if(!emRecesso(dataSP(x))) faltam--;
+  }
+  do { andar(); } while(emRecesso(dataSP(x)));
   return dataSP(x);
 }
 function minimoRetirada(){
@@ -340,7 +345,7 @@ function diaDaSemana(data){
 }
 function horariosDoDia(data){
   const j = window.JB.retirada[diaDaSemana(data)];
-  if(!j) return [];
+  if(!j || emRecesso(data)) return [];
   const lim = minimoRetirada().getTime();
   const out = [];
   for(let m = j[0]; m <= j[1]; m += 30){
@@ -670,6 +675,10 @@ async function iniciar(){
   await carregarCardapio();
 
   const d0 = primeiraDataPossivel();
+  if(emRecesso(agoraSP().data)){
+    const fx = document.querySelector(".faixa");
+    if(fx) fx.textContent = "Em recesso até " + dataCurta(window.JB.recesso.ate) + " · encomendas para retirar a partir de " + dataCurta(d0);
+  }
   if($("retiradaTx")) $("retiradaTx").textContent = "No ateliê, na " + window.JB.endereco + ", de segunda a sábado das "
     + horaCurta(window.JB.retirada[1][0]) + " às " + horaCurta(window.JB.retirada[1][1]) + " e domingo das "
     + horaCurta(window.JB.retirada[0][0]) + " às " + horaCurta(window.JB.retirada[0][1])
@@ -684,7 +693,7 @@ async function iniciar(){
     + horaCurta(window.JB.retirada[1][0]) + " às " + horaCurta(window.JB.retirada[1][1])
     + ", domingo das " + horaCurta(window.JB.retirada[0][0]) + " às " + horaCurta(window.JB.retirada[0][1]) + ".";
   $("data").addEventListener("change", () => {
-    if($("data").value && $("data").value < d0){ $("data").value = d0; toast("Precisamos de 2 dias inteiros, sem contar hoje. Ajustei para o primeiro dia possível."); }
+    if($("data").value && $("data").value < d0){ $("data").value = d0; toast((emRecesso(agoraSP().data) ? "Voltamos do recesso " + voltaDoRecesso().texto + ", e o bolo leva 2 dias inteiros." : "Precisamos de 2 dias inteiros, sem contar hoje.") + " Ajustei para o primeiro dia possível."); }
     montarHoras();
   });
 
